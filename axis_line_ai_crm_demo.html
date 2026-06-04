@@ -243,21 +243,62 @@ body{font-family:'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif;b
 .plan-members{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
 
 /* Responsive */
-@media(max-width:768px){
-  .sidebar{width:52px;min-width:52px;}
-  .sb-logo-text,.sb-label,.nav-item span,.sb-user-name,.sb-user-role{display:none;}
+.mobile-hdr{display:none;background:#0f172a;padding:0 16px;align-items:center;gap:12px;height:50px;position:fixed;top:0;left:0;right:0;z-index:200;}
+.hamburger{background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;gap:5px;flex-shrink:0;}
+.hamburger span{width:20px;height:2px;background:#fff;border-radius:2px;display:block;}
+.mobile-title{color:#fff;font-size:13px;font-weight:700;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:140;}
+.sidebar-overlay.open{display:block;}
+
+@media(max-width:900px){
+  .sidebar{width:52px;min-width:52px;overflow:hidden;}
+  .sb-logo-text,.sb-label,.nav-item > span,.sb-user-name,.sb-user-role{display:none;}
   .nav-item{justify-content:center;padding:10px 0;}
   .nav-icon{width:auto;}
   .metrics-4{grid-template-columns:repeat(2,1fr);}
+  .metrics-3{grid-template-columns:repeat(2,1fr);}
   .grid-2{grid-template-columns:1fr;}
+}
+
+@media(max-width:640px){
+  .mobile-hdr{display:flex;}
+  body{padding-top:50px;}
+  .app{height:calc(100vh - 50px);}
+  .sidebar{position:fixed;top:50px;bottom:0;left:0;z-index:150;transform:translateX(-100%);transition:transform 0.25s ease;width:200px!important;min-width:200px!important;overflow:hidden;}
+  .sidebar.open{transform:translateX(0);overflow-y:auto;}
+  .sb-logo-text,.sb-label,.nav-item > span,.sb-user-name,.sb-user-role{display:block!important;}
+  .nav-item{justify-content:flex-start!important;padding:8px 10px!important;}
+  .nav-icon{width:16px!important;}
+  .metrics-3{grid-template-columns:repeat(2,1fr);}
+  .metrics-2{grid-template-columns:repeat(2,1fr);}
+  .card-body{overflow-x:auto;}
+  .row-item{flex-wrap:wrap;}
+  .content{padding:12px 14px;}
+  .page-hdr{flex-wrap:wrap;gap:4px;}
+  .grid-3{grid-template-columns:1fr;}
+}
+
+@media(max-width:480px){
+  .metrics-3{grid-template-columns:1fr;}
+  .metric-val{font-size:20px;}
+  .page-hdr-title{font-size:14px;}
+  .page-hdr-sub{font-size:11px;}
+  .page-hdr .badge{display:none;}
 }
 </style>
 </head>
 <body>
+<div class="mobile-hdr">
+  <button class="hamburger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="mobile-title">川西AXIS LINE AI CRM</span>
+</div>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 <div class="app">
 
 <!-- ===== SIDEBAR ===== -->
-<div class="sidebar">
+<div class="sidebar" id="sidebar">
   <div class="sb-logo">
     <div class="sb-logo-row">
       <div class="sb-logo-icon">L</div>
@@ -1279,6 +1320,15 @@ function showPage(id, el) {
   }
   document.getElementById('page-' + id).classList.add('active');
   if (el) el.classList.add('active');
+  closeSidebar();
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
 }
 </script>
 </body>
