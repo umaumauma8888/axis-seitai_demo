@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>川西AXIS整体院 — LINE AI CRM デモ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif;background:#f0f4f8;color:#1a202c;font-size:14px;}
+
+/* Layout */
+.app{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:210px;min-width:210px;background:#0f172a;display:flex;flex-direction:column;overflow-y:auto;}
+.main{flex:1;overflow-y:auto;background:#f0f4f8;}
+
+/* Sidebar */
+.sb-logo{padding:16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo-row{display:flex;align-items:center;gap:10px;}
+.sb-logo-icon{width:32px;height:32px;background:#06C755;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0;}
+.sb-logo-text{color:#fff;font-size:12px;font-weight:600;line-height:1.3;}
+.sb-logo-sub{color:rgba(255,255,255,0.45);font-size:10px;}
+.sb-section{padding:8px;}
+.sb-label{font-size:9px;color:rgba(255,255,255,0.3);padding:10px 8px 4px;text-transform:uppercase;letter-spacing:0.08em;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;color:rgba(255,255,255,0.55);transition:all 0.15s;margin-bottom:1px;}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.9);}
+.nav-item.active{background:#06C755;color:#fff;font-weight:600;}
+.nav-icon{width:16px;text-align:center;font-size:14px;}
+.nav-badge{background:#ef4444;color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;margin-left:auto;font-weight:700;}
+.sb-footer{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,0.08);}
+.sb-user{display:flex;align-items:center;gap:8px;}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;}
+.sb-user-name{color:#fff;font-size:11px;font-weight:600;}
+.sb-user-role{color:rgba(255,255,255,0.4);font-size:10px;}
+
+/* Pages */
+.page{display:none;}
+.page.active{display:block;}
+
+/* Page Header */
+.page-hdr{background:#fff;padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;}
+.page-hdr-info{flex:1;}
+.page-hdr-title{font-size:16px;font-weight:700;color:#1a202c;}
+.page-hdr-sub{font-size:12px;color:#64748b;margin-top:1px;}
+.badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;}
+.badge-green{background:#dcfce7;color:#15803d;}
+.badge-blue{background:#dbeafe;color:#1d4ed8;}
+.badge-amber{background:#fef3c7;color:#b45309;}
+.badge-red{background:#fee2e2;color:#b91c1c;}
+
+/* Content */
+.content{padding:16px 20px;}
+
+/* Metrics */
+.metrics{display:grid;gap:10px;margin-bottom:16px;}
+.metrics-4{grid-template-columns:repeat(4,1fr);}
+.metrics-3{grid-template-columns:repeat(3,1fr);}
+.metrics-2{grid-template-columns:repeat(2,1fr);}
+.metric-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;}
+.metric-label{font-size:11px;color:#64748b;margin-bottom:4px;display:flex;align-items:center;gap:4px;}
+.metric-val{font-size:24px;font-weight:700;color:#1a202c;line-height:1;}
+.metric-sub{font-size:10px;color:#94a3b8;margin-top:3px;}
+.metric-up{color:#16a34a;}
+.metric-down{color:#dc2626;}
+
+/* Cards */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:14px;}
+.card-hdr{padding:12px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;}
+.card-title{font-size:13px;font-weight:600;color:#1a202c;flex:1;}
+.card-body{padding:14px 16px;}
+
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* Table rows */
+.row-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f8fafc;}
+.row-item:last-child{border-bottom:none;}
+.row-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.av-green{background:#dcfce7;color:#15803d;}
+.av-blue{background:#dbeafe;color:#1d4ed8;}
+.av-amber{background:#fef3c7;color:#b45309;}
+.av-pink{background:#fce7f3;color:#be185d;}
+.av-purple{background:#f3e8ff;color:#7c3aed;}
+.av-red{background:#fee2e2;color:#b91c1c;}
+.row-info{flex:1;min-width:0;}
+.row-name{font-size:13px;font-weight:600;color:#1a202c;}
+.row-detail{font-size:11px;color:#64748b;margin-top:1px;}
+.status-pill{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap;}
+.sp-new{background:#fef3c7;color:#b45309;}
+.sp-done{background:#dcfce7;color:#15803d;}
+.sp-wait{background:#dbeafe;color:#1d4ed8;}
+.sp-cancel{background:#fee2e2;color:#b91c1c;}
+.row-amount{font-size:13px;font-weight:700;color:#1a202c;text-align:right;white-space:nowrap;}
+.row-actions{display:flex;gap:4px;flex-shrink:0;}
+.btn{font-size:10px;padding:5px 10px;border-radius:6px;cursor:pointer;border:none;font-weight:600;transition:opacity 0.15s;}
+.btn:hover{opacity:0.8;}
+.btn-g{background:#dcfce7;color:#15803d;}
+.btn-b{background:#dbeafe;color:#1d4ed8;}
+.btn-gray{background:#f1f5f9;color:#475569;}
+.btn-line{background:#06C755;color:#fff;}
+.btn-red{background:#fee2e2;color:#b91c1c;}
+.btn-primary{background:#06C755;color:#fff;padding:8px 16px;font-size:12px;border-radius:8px;}
+
+/* Tags */
+.tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;display:inline-block;margin:1px;}
+.t-green{background:#dcfce7;color:#15803d;}
+.t-blue{background:#dbeafe;color:#1d4ed8;}
+.t-amber{background:#fef3c7;color:#b45309;}
+.t-pink{background:#fce7f3;color:#be185d;}
+.t-red{background:#fee2e2;color:#b91c1c;}
+.t-purple{background:#f3e8ff;color:#7c3aed;}
+.t-gray{background:#f1f5f9;color:#475569;}
+
+/* LINE Chat */
+.line-chat{background:#95b5c0;border-radius:10px;overflow:hidden;}
+.line-chat-hdr{background:#06C755;padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.line-chat-name{color:#fff;font-size:13px;font-weight:700;}
+.line-chat-status{color:rgba(255,255,255,0.8);font-size:10px;}
+.chat-body{padding:12px;display:flex;flex-direction:column;gap:8px;}
+.msg{display:flex;gap:8px;align-items:flex-end;}
+.msg.right{flex-direction:row-reverse;}
+.bubble{max-width:76%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.55;}
+.msg.left .bubble{background:#fff;color:#1a1a1a;border-radius:2px 12px 12px 12px;}
+.msg.right .bubble{background:#DCF8C6;color:#1a1a1a;border-radius:12px 2px 12px 12px;}
+.msg-ava{width:28px;height:28px;border-radius:50%;background:#06C755;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;}
+.msg-time{font-size:10px;color:rgba(255,255,255,0.7);padding-bottom:2px;}
+.ai-chip{background:#dbeafe;color:#1d4ed8;font-size:9px;padding:2px 6px;border-radius:4px;margin-bottom:3px;display:inline-flex;align-items:center;gap:3px;font-weight:600;}
+
+/* AI Panel */
+.ai-panel{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:14px;}
+.ai-panel-title{font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.ai-item{font-size:11px;color:#1e40af;display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;line-height:1.5;}
+.dot-red{width:6px;height:6px;border-radius:50%;background:#ef4444;flex-shrink:0;margin-top:3px;}
+.dot-amber{width:6px;height:6px;border-radius:50%;background:#f59e0b;flex-shrink:0;margin-top:3px;}
+.dot-green{width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0;margin-top:3px;}
+
+/* Funnel */
+.funnel-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.funnel-lbl{font-size:11px;color:#64748b;width:64px;text-align:right;flex-shrink:0;}
+.funnel-bar-wrap{flex:1;height:26px;position:relative;}
+.funnel-bar{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 10px;transition:width 0.3s;}
+.funnel-bar-txt{font-size:11px;font-weight:700;}
+.funnel-cnt{font-size:11px;color:#94a3b8;width:36px;text-align:right;flex-shrink:0;}
+
+/* Invoice */
+.inv{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;}
+.inv-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.inv-title{font-size:16px;font-weight:700;}
+.inv-t-badge{background:#dcfce7;color:#15803d;font-size:10px;padding:3px 8px;border-radius:4px;font-weight:700;}
+.inv-parties{display:flex;justify-content:space-between;font-size:11px;margin-bottom:12px;}
+.inv-table{width:100%;border-collapse:collapse;font-size:11px;}
+.inv-table th{color:#64748b;font-weight:400;padding:4px 0;border-bottom:1px solid #f1f5f9;text-align:left;}
+.inv-table th:last-child,.inv-table td:last-child{text-align:right;}
+.inv-table td{padding:5px 0;color:#1a202c;}
+.inv-total{background:#f8fafc;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;}
+.inv-total-lbl{font-size:11px;color:#64748b;}
+.inv-total-val{font-size:18px;font-weight:700;}
+.inv-actions{display:flex;gap:8px;margin-top:12px;}
+.inv-actions .btn{flex:1;padding:8px;font-size:11px;border-radius:8px;}
+
+/* Step flow */
+.step-flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 0;}
+.step-node{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:11px;color:#475569;white-space:nowrap;}
+.step-node.on{background:#dcfce7;border-color:#86efac;color:#15803d;font-weight:600;}
+.step-arrow{color:#94a3b8;font-size:12px;}
+
+/* Calendar */
+.cal-grid{display:grid;gap:3px;}
+.cal-slot{border-radius:6px;padding:5px 6px;font-size:10px;text-align:center;line-height:1.3;}
+.cal-empty{background:#f8fafc;color:#94a3b8;}
+.cal-booked{background:#dcfce7;color:#15803d;font-weight:600;}
+.cal-vip{background:#e0e7ff;color:#4338ca;font-weight:600;}
+.cal-open{background:#f1f5f9;border:1px dashed #cbd5e1;color:#94a3b8;}
+
+/* Scenario card */
+.scenario-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;}
+.scenario-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.scenario-name{font-size:12px;font-weight:600;color:#1a202c;flex:1;}
+.scenario-status{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;}
+.ss-on{background:#dcfce7;color:#15803d;}
+.ss-off{background:#f1f5f9;color:#94a3b8;}
+
+/* Product card */
+.product-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;}
+.product-icon{width:40px;height:40px;border-radius:8px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.product-name{font-size:12px;font-weight:700;color:#1a202c;}
+.product-price{font-size:13px;font-weight:700;color:#06C755;margin-top:2px;}
+.product-detail{font-size:10px;color:#94a3b8;margin-top:2px;}
+
+/* Modal overlay effect */
+.modal-overlay{background:rgba(15,23,42,0.5);border-radius:12px;padding:20px;display:flex;align-items:center;justify-content:center;min-height:240px;}
+.modal-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:340px;}
+.modal-title{font-size:14px;font-weight:700;margin-bottom:14px;}
+.form-group{margin-bottom:12px;}
+.form-label{font-size:11px;color:#475569;margin-bottom:4px;display:block;}
+.form-input{width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px;font-size:12px;outline:none;}
+.form-input:focus{border-color:#06C755;}
+.form-select{width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px;font-size:12px;background:#fff;}
+
+/* LTV bar */
+.ltv-bar{height:4px;background:#f1f5f9;border-radius:2px;margin-top:4px;width:80px;}
+.ltv-fill{height:100%;border-radius:2px;background:#06C755;}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid #e2e8f0;margin-bottom:14px;background:#fff;border-radius:10px 10px 0 0;overflow:hidden;}
+.tab{padding:10px 16px;font-size:12px;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;font-weight:500;}
+.tab.active{color:#06C755;border-bottom-color:#06C755;background:#f0fdf4;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* Segment */
+.segment-filter{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:12px;}
+.filter-title{font-size:11px;font-weight:700;color:#1a202c;margin-bottom:8px;}
+.filter-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.filter-tag{font-size:10px;padding:3px 10px;border-radius:20px;cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#475569;transition:all 0.15s;}
+.filter-tag.selected{background:#dcfce7;border-color:#86efac;color:#15803d;font-weight:600;}
+
+/* Settings */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f8fafc;}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:12px;font-weight:600;color:#1a202c;}
+.setting-sub{font-size:10px;color:#94a3b8;margin-top:1px;}
+.toggle{width:40px;height:22px;background:#06C755;border-radius:11px;position:relative;cursor:pointer;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;right:2px;transition:transform 0.2s;}
+.toggle.off{background:#e2e8f0;}
+.toggle.off::after{transform:translateX(-18px);}
+.api-meter{background:#f8fafc;border-radius:8px;padding:10px 12px;}
+.api-bar-wrap{height:6px;background:#e2e8f0;border-radius:3px;margin-top:6px;}
+.api-bar-fill{height:100%;border-radius:3px;background:#06C755;width:34%;}
+
+/* LP generator */
+.lp-form{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;}
+.lp-preview{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-size:11px;}
+.lp-preview-title{font-size:14px;font-weight:700;color:#06C755;margin-bottom:6px;}
+.lp-preview-body{color:#475569;line-height:1.7;font-size:11px;}
+.lp-cta{background:#06C755;color:#fff;padding:10px;border-radius:8px;text-align:center;font-weight:700;font-size:12px;margin-top:10px;}
+
+/* Subscription */
+.plan-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:10px;}
+.plan-name{font-size:13px;font-weight:700;color:#1a202c;}
+.plan-price{font-size:16px;font-weight:700;color:#06C755;margin:4px 0;}
+.plan-detail{font-size:11px;color:#64748b;}
+.plan-members{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{width:52px;min-width:52px;}
+  .sb-logo-text,.sb-label,.nav-item span,.sb-user-name,.sb-user-role{display:none;}
+  .nav-item{justify-content:center;padding:10px 0;}
+  .nav-icon{width:auto;}
+  .metrics-4{grid-template-columns:repeat(2,1fr);}
+  .grid-2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <div class="sb-logo-icon">L</div>
+      <div>
+        <div class="sb-logo-text">LINE AI CRM</div>
+        <div class="sb-logo-sub">川西AXIS整体院</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">受付・予約</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><div class="nav-icon">📊</div><span>ファネル分析 <span class="nav-badge">47</span></span></div>
+    <div class="nav-item" onclick="showPage('orders',this)"><div class="nav-icon">📋</div><span>予約管理 <span class="nav-badge">3</span></span></div>
+    <div class="nav-item" onclick="showPage('chat',this)"><div class="nav-icon">💬</div><span>LINEチャット</span></div>
+    <div class="sb-label">顧客管理</div>
+    <div class="nav-item" onclick="showPage('customers',this)"><div class="nav-icon">👥</div><span>顧客管理</span></div>
+    <div class="nav-item" onclick="showPage('invoice',this)"><div class="nav-icon">🧾</div><span>請求書</span></div>
+    <div class="sb-label">マーケティング</div>
+    <div class="nav-item" onclick="showPage('step',this)"><div class="nav-icon">🔁</div><span>ステップ配信</span></div>
+    <div class="nav-item" onclick="showPage('segment',this)"><div class="nav-icon">🎯</div><span>セグメント配信</span></div>
+    <div class="sb-label">AI自動化</div>
+    <div class="nav-item" onclick="showPage('automation',this)"><div class="nav-icon">⚡</div><span>オートメーション</span></div>
+    <div class="nav-item" onclick="showPage('lp',this)"><div class="nav-icon">🪄</div><span>AI LP生成</span></div>
+    <div class="sb-label">決済</div>
+    <div class="nav-item" onclick="showPage('products',this)"><div class="nav-icon">🛍️</div><span>商品販売ページ</span></div>
+    <div class="nav-item" onclick="showPage('payment',this)"><div class="nav-icon">💳</div><span>請求・決済</span></div>
+    <div class="nav-item" onclick="showPage('subscription',this)"><div class="nav-icon">🔄</div><span>定期券・回数券</span></div>
+    <div class="sb-label">管理</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><div class="nav-icon">⚙️</div><span>設定</span></div>
+  </div>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">河</div>
+      <div>
+        <div class="sb-user-name">河相 院長</div>
+        <div class="sb-user-role">管理者</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+<!-- ====== PAGE: FUNNEL DASHBOARD ====== -->
+<div class="page active" id="page-dashboard">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">ファネル分析</div>
+      <div class="page-hdr-sub">患者様が今どのステップにいるかを把握</div>
+    </div>
+    <span class="badge badge-green">🤖 AI解析: 稼働中</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-4" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">🌱 LINE友達登録数</div><div class="metric-val">47</div><div class="metric-sub metric-up">+8 今月</div></div>
+      <div class="metric-card"><div class="metric-label">💡 検討中（未予約）</div><div class="metric-val">23</div><div class="metric-sub">メッセージ返信あり</div></div>
+      <div class="metric-card"><div class="metric-label">🛒 来院済（初回）</div><div class="metric-val">18</div><div class="metric-sub metric-up">CVR 38.3%</div></div>
+      <div class="metric-card"><div class="metric-label">🔁 リピーター</div><div class="metric-val">11</div><div class="metric-sub metric-up">61.1%が再来院</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">📊 来院ファネル</span><span class="badge badge-blue">今月</span></div>
+          <div class="card-body">
+            <div class="funnel-row"><div class="funnel-lbl">LINE登録</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:#dcfce7;"><span class="funnel-bar-txt" style="color:#15803d;">47名</span></div></div></div>
+            <div class="funnel-row"><div class="funnel-lbl">相談・返信</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:78%;background:#86efac;"><span class="funnel-bar-txt" style="color:#14532d;">37名</span></div></div></div>
+            <div class="funnel-row"><div class="funnel-lbl">初回予約</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:51%;background:#4ade80;"><span class="funnel-bar-txt" style="color:#14532d;">24名</span></div></div></div>
+            <div class="funnel-row"><div class="funnel-lbl">再来院</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:38%;background:#22c55e;"><span class="funnel-bar-txt" style="color:#fff;">18名</span></div></div></div>
+            <div class="funnel-row"><div class="funnel-lbl">定期会員</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:23%;background:#16a34a;"><span class="funnel-bar-txt" style="color:#fff;">11名</span></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ai-panel">
+          <div class="ai-panel-title">🤖 AIボトルネック分析</div>
+          <div class="ai-item"><div class="dot-red"></div>LINE登録→相談の転換率48.9%が業界平均(62%)を下回っています。初回メッセージの自動化が有効です。</div>
+          <div class="ai-item"><div class="dot-amber"></div>検討中23名へのフォローが手動。自動化で月+¥63,800の売上増が期待できます。</div>
+          <div class="ai-item"><div class="dot-green"></div>初回→リピート転換率75%は業界平均(52%)を大幅に上回っています。施術品質の高さが数字に出ています。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">🤖 AIが提案するアクション</span></div>
+          <div class="card-body">
+            <div class="row-item" style="padding:8px 0;">
+              <div style="font-size:20px;">🎯</div>
+              <div class="row-info"><div class="row-name" style="font-size:12px;">検討中23名へ「初回限定キャンペーン」LP自動送付</div></div>
+              <button class="btn btn-g">実行</button>
+            </div>
+            <div class="row-item" style="padding:8px 0;">
+              <div style="font-size:20px;">🔁</div>
+              <div class="row-info"><div class="row-name" style="font-size:12px;">初回来院者18名へ施術後3日フォロー自動設定</div></div>
+              <button class="btn btn-b">設定</button>
+            </div>
+            <div class="row-item" style="padding:8px 0;">
+              <div style="font-size:20px;">👑</div>
+              <div class="row-info"><div class="row-name" style="font-size:12px;">回数5回超のVIP候補4名に月額プラン案内を送付</div></div>
+              <button class="btn btn-line">送付</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: ORDERS ====== -->
+<div class="page" id="page-orders">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">予約管理</div>
+      <div class="page-hdr-sub">LINE予約をAIが自動受付・登録</div>
+    </div>
+    <span class="badge badge-amber">未処理 3件</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-3" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">📋 本日の予約</div><div class="metric-val">8</div><div class="metric-sub metric-up">+2 昨日比</div></div>
+      <div class="metric-card"><div class="metric-label">💰 本日売上</div><div class="metric-val">¥44,000</div><div class="metric-sub">施術6件完了</div></div>
+      <div class="metric-card"><div class="metric-label">🤖 AI予約受付率</div><div class="metric-val">96%</div><div class="metric-sub">LINE自動受付</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">📋 本日の予約一覧</span><button class="btn btn-line" style="font-size:11px;padding:5px 10px;">+ 新規追加</button></div>
+        <div class="card-body">
+          <div class="row-item">
+            <div class="row-avatar av-amber">田</div>
+            <div class="row-info"><div class="row-name">田中 美咲さん</div><div class="row-detail">10:00〜 骨盤・骨格矯正 ¥5,500</div></div>
+            <span class="status-pill sp-new">未処理</span>
+            <div class="row-actions"><button class="btn btn-g">確認</button><button class="btn btn-b">領収書</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-green">鈴</div>
+            <div class="row-info"><div class="row-name">鈴木 一郎さん</div><div class="row-detail">11:00〜 AXIS式根本改善整体 ¥5,500</div></div>
+            <span class="status-pill sp-done">完了</span>
+            <div class="row-actions"><button class="btn btn-b">決済</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-pink">木</div>
+            <div class="row-info"><div class="row-name">木村 花子さん</div><div class="row-detail">13:00〜 産後の骨盤矯正 ¥5,500</div></div>
+            <span class="status-pill sp-wait">予約確定</span>
+            <div class="row-actions"><button class="btn btn-gray">詳細</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-blue">佐</div>
+            <div class="row-info"><div class="row-name">佐藤 健一さん</div><div class="row-detail">14:00〜 筋肉調整 ¥2,200</div></div>
+            <span class="status-pill sp-new">未処理</span>
+            <div class="row-actions"><button class="btn btn-g">確認</button><button class="btn btn-b">領収書</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-purple">山</div>
+            <div class="row-info"><div class="row-name">山田 優子さん</div><div class="row-detail">15:30〜 マタニティ整体 ¥5,500</div></div>
+            <span class="status-pill sp-wait">予約確定</span>
+            <div class="row-actions"><button class="btn btn-gray">詳細</button></div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-red">中</div>
+            <div class="row-info"><div class="row-name">中村 蓮くん（2ヶ月）</div><div class="row-detail">16:30〜 赤ちゃんの整体 ¥5,500</div></div>
+            <span class="status-pill sp-new">未処理</span>
+            <div class="row-actions"><button class="btn btn-g">確認</button><button class="btn btn-b">領収書</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">📅 今週の予約カレンダー</span></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:50px repeat(5,1fr);gap:3px;font-size:10px;text-align:center;">
+              <div></div>
+              <div style="color:#64748b;padding:3px;">月6/2</div>
+              <div style="color:#64748b;padding:3px;">火6/3</div>
+              <div style="color:#64748b;padding:3px;">水6/4</div>
+              <div style="color:#64748b;padding:3px;">金6/6</div>
+              <div style="color:#64748b;padding:3px;">土6/7</div>
+              <div style="color:#94a3b8;font-size:9px;padding:3px;text-align:right;">9:30</div>
+              <div class="cal-slot cal-booked">田中さん</div>
+              <div class="cal-slot cal-booked">鈴木さん</div>
+              <div class="cal-slot cal-open">空き</div>
+              <div class="cal-slot cal-booked">山田さん</div>
+              <div class="cal-slot cal-booked">高橋さん</div>
+              <div style="color:#94a3b8;font-size:9px;padding:3px;text-align:right;">11:00</div>
+              <div class="cal-slot cal-booked">木村さん</div>
+              <div class="cal-slot cal-vip">鈴木さん★</div>
+              <div class="cal-slot cal-booked">佐藤さん</div>
+              <div class="cal-slot cal-open">空き</div>
+              <div class="cal-slot cal-booked">中村さん</div>
+              <div style="color:#94a3b8;font-size:9px;padding:3px;text-align:right;">13:00</div>
+              <div class="cal-slot cal-booked">渡辺さん</div>
+              <div class="cal-slot cal-booked">伊藤さん</div>
+              <div class="cal-slot cal-booked">松本さん</div>
+              <div class="cal-slot cal-vip">山田さん★</div>
+              <div class="cal-slot cal-open">空き</div>
+              <div style="color:#94a3b8;font-size:9px;padding:3px;text-align:right;">15:00</div>
+              <div class="cal-slot cal-open">空き</div>
+              <div class="cal-slot cal-booked">山田さん</div>
+              <div class="cal-slot cal-booked">井上さん</div>
+              <div class="cal-slot cal-booked">小林さん</div>
+              <div class="cal-slot cal-open">空き</div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:8px;font-size:10px;">
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;background:#dcfce7;border-radius:3px;"></div>予約済</div>
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;background:#e0e7ff;border-radius:3px;"></div>VIP</div>
+              <div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:3px;"></div>空き</div>
+            </div>
+          </div>
+        </div>
+        <div class="ai-panel">
+          <div class="ai-panel-title">🤖 AIからの提案</div>
+          <div class="ai-item"><div class="dot-amber"></div>水曜・土曜15時以降に空き枠があります。LINE配信で集患できます。</div>
+          <div class="ai-item"><div class="dot-green"></div>今週の予約充填率は82%。先週比+7%で好調です。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: CHAT ====== -->
+<div class="page" id="page-chat">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">LINEチャット</div>
+      <div class="page-hdr-sub">AIが予約メッセージを自動解析・受付登録</div>
+    </div>
+    <span class="badge badge-green">AI解析精度 96%</span>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span style="font-size:16px;">💬</span><span class="card-title">田中 美咲さん — トーク</span><span class="badge badge-amber">未処理</span></div>
+        <div class="card-body" style="padding:0;">
+          <div class="line-chat">
+            <div class="line-chat-hdr">
+              <div style="width:26px;height:26px;background:rgba(255,255,255,0.25);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;">A</div>
+              <div><div class="line-chat-name">川西AXIS整体院</div><div class="line-chat-status">LINE公式アカウント</div></div>
+            </div>
+            <div class="chat-body">
+              <div class="msg right"><span class="msg-time">14:23</span><div class="bubble">こんにちは！最近腰が痛くて…来週の予約できますか？骨盤矯正をお願いしたいです</div></div>
+              <div class="msg left">
+                <div class="msg-ava">A</div>
+                <div><div class="ai-chip">🤖 AI自動返信 (0.3秒)</div><div class="bubble">田中さん、こんにちは！腰のお悩みですね。来週でしたら月・火・水・金・土に診ることができます。骨盤・骨格矯正（¥5,500）で承ります。ご希望の日時を教えていただけますか？</div></div>
+                <span class="msg-time">即時</span>
+              </div>
+              <div class="msg right"><span class="msg-time">14:25</span><div class="bubble">月曜の午前中でお願いします！領収書もほしいです</div></div>
+              <div class="msg left">
+                <div class="msg-ava">A</div>
+                <div><div class="ai-chip">🤖 AI自動受付完了</div><div class="bubble">ありがとうございます！来週月曜 9:30〜、骨盤・骨格矯正でご予約を確定しました✅ 領収書は施術後にこちらのLINEでお送りします。前日にリマインドもお届けします。お気をつけてお越しください！</div></div>
+                <span class="msg-time">即時</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-hdr"><span style="font-size:14px;">🤖</span><span class="card-title">AI解析結果</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+              <div style="display:flex;gap:8px;"><span style="color:#64748b;width:80px;">顧客名</span><span style="font-weight:700;">田中 美咲さん</span></div>
+              <div style="display:flex;gap:8px;"><span style="color:#64748b;width:80px;">施術内容</span><span style="font-weight:700;">骨盤・骨格矯正</span></div>
+              <div style="display:flex;gap:8px;"><span style="color:#64748b;width:80px;">希望日時</span><span style="font-weight:700;">来週月曜 9:30〜</span></div>
+              <div style="display:flex;gap:8px;"><span style="color:#64748b;width:80px;">金額</span><span style="font-weight:700;">¥5,500（税込）</span></div>
+              <div style="display:flex;gap:8px;"><span style="color:#64748b;width:80px;">領収書</span><span style="color:#15803d;font-weight:700;">要 ✓</span></div>
+              <div style="display:flex;gap:8px;"><span style="color:#64748b;width:80px;">解析精度</span><span style="color:#1d4ed8;font-weight:700;">98%</span></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px;">
+              <button class="btn btn-g" style="flex:1;padding:7px;">✅ 予約確定</button>
+              <button class="btn btn-b" style="flex:1;padding:7px;">🧾 領収書発行</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">📋 田中さんの来院履歴</span></div>
+          <div class="card-body" style="font-size:11px;">
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">2025/05/19</span><span>骨盤・骨格矯正</span><span style="color:#16a34a;font-weight:700;">¥5,500</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">2025/04/07</span><span>AXIS式根本改善整体</span><span style="color:#16a34a;font-weight:700;">¥5,500</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">2025/03/10</span><span>骨盤・骨格矯正</span><span style="color:#16a34a;font-weight:700;">¥5,500</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">2025/02/14</span><span>筋肉調整</span><span style="color:#16a34a;font-weight:700;">¥2,200</span></div>
+            </div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;">
+              <span style="color:#64748b;font-size:11px;">累計</span><strong>¥18,700</strong>
+              <span class="tag t-green">リピーター</span><span class="tag t-blue">腰痛</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: CUSTOMERS ====== -->
+<div class="page" id="page-customers">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">顧客管理</div>
+      <div class="page-hdr-sub">AI来院分析・タグ管理・LTV把握</div>
+    </div>
+    <span class="badge badge-blue">AIタグ自動付与</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-4" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">👥 総顧客数</div><div class="metric-val">124</div><div class="metric-sub metric-up">+4 今月</div></div>
+      <div class="metric-card"><div class="metric-label">💎 定期会員</div><div class="metric-val">35</div><div class="metric-sub metric-up">継続率94%</div></div>
+      <div class="metric-card"><div class="metric-label">📈 平均LTV</div><div class="metric-val">¥84K</div><div class="metric-sub">年間推計</div></div>
+      <div class="metric-card"><div class="metric-label">🏷️ AIタグ付与済</div><div class="metric-val">108</div><div class="metric-sub">87%</div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">顧客一覧</span><button class="btn btn-line" style="font-size:11px;padding:5px 10px;">+ 追加</button></div>
+      <div class="card-body">
+        <div class="row-item">
+          <div class="row-avatar av-amber">田</div>
+          <div class="row-info"><div class="row-name">田中 美咲さん <span class="tag t-green">リピーター</span><span class="tag t-blue">腰痛</span><span class="tag t-amber">骨盤矯正</span></div><div class="row-detail">最終来院: 2025/05/19 — 来院4回</div></div>
+          <div style="text-align:right;"><div style="font-size:12px;font-weight:700;">¥18,700</div><div class="ltv-bar"><div class="ltv-fill" style="width:22%;"></div></div></div>
+          <button class="btn btn-gray">詳細</button>
+        </div>
+        <div class="row-item">
+          <div class="row-avatar av-green">鈴</div>
+          <div class="row-info"><div class="row-name">鈴木 一郎さん <span class="tag t-pink">VIP</span><span class="tag t-purple">定期会員</span><span class="tag t-blue">自律神経</span></div><div class="row-detail">最終来院: 2025/06/02 — 来院24回</div></div>
+          <div style="text-align:right;"><div style="font-size:12px;font-weight:700;">¥288,000</div><div class="ltv-bar"><div class="ltv-fill" style="width:100%;"></div></div></div>
+          <button class="btn btn-gray">詳細</button>
+        </div>
+        <div class="row-item">
+          <div class="row-avatar av-pink">木</div>
+          <div class="row-info"><div class="row-name">木村 花子さん <span class="tag t-green">産後ケア</span><span class="tag t-amber">骨盤矯正</span></div><div class="row-detail">最終来院: 2025/05/28 — 来院8回</div></div>
+          <div style="text-align:right;"><div style="font-size:12px;font-weight:700;">¥44,000</div><div class="ltv-bar"><div class="ltv-fill" style="width:51%;"></div></div></div>
+          <button class="btn btn-gray">詳細</button>
+        </div>
+        <div class="row-item">
+          <div class="row-avatar av-red">中</div>
+          <div class="row-info"><div class="row-name">中村 蓮くん（2ヶ月）<span class="tag t-green">赤ちゃん整体</span></div><div class="row-detail">最終来院: 2025/06/03 — 来院1回（保護者: 中村 麻衣さん）</div></div>
+          <div style="text-align:right;"><div style="font-size:12px;font-weight:700;">¥5,500</div><div class="ltv-bar"><div class="ltv-fill" style="width:6%;"></div></div></div>
+          <button class="btn btn-gray">詳細</button>
+        </div>
+        <div class="row-item">
+          <div class="row-avatar av-blue">高</div>
+          <div class="row-info"><div class="row-name">高橋 雄二さん <span class="tag t-red">休眠</span><span class="tag t-amber">肩こり</span><span class="tag t-gray">頭痛</span></div><div class="row-detail">最終来院: 2025/01/15 — 来院3回（要フォロー）</div></div>
+          <div style="text-align:right;"><div style="font-size:12px;font-weight:700;">¥16,500</div><div class="ltv-bar"><div class="ltv-fill" style="width:19%;background:#f87171;"></div></div></div>
+          <button class="btn btn-g">フォロー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: INVOICE ====== -->
+<div class="page" id="page-invoice">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">領収書・請求書管理</div>
+      <div class="page-hdr-sub">インボイス制度対応・ワンクリック発行・LINE送付</div>
+    </div>
+    <span class="badge badge-green">インボイス6項目対応 ✓</span>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div>
+        <div class="inv">
+          <div class="inv-hdr">
+            <div><div class="inv-title">領収書</div><div style="font-size:10px;color:#64748b;margin-top:2px;">発行日: 2025年6月3日</div></div>
+            <div><span class="inv-t-badge">T適格発行事業者</span></div>
+          </div>
+          <div class="inv-parties">
+            <div><div style="color:#64748b;">発行元</div><div style="font-weight:700;font-size:12px;">川西AXIS整体院</div><div style="color:#64748b;font-size:10px;">T1234567890123</div></div>
+            <div style="text-align:right;"><div style="color:#64748b;">宛先</div><div style="font-weight:700;font-size:12px;">田中 美咲 様</div></div>
+          </div>
+          <table class="inv-table">
+            <tr><th>施術内容</th><th>税率</th><th>金額（税抜）</th></tr>
+            <tr><td>骨盤・骨格矯正</td><td>10%</td><td>¥5,000</td></tr>
+            <tr><td>消費税（10%）</td><td></td><td>¥500</td></tr>
+          </table>
+          <div class="inv-total">
+            <div><div class="inv-total-lbl">取引年月日</div><div style="font-size:11px;font-weight:700;color:#1a202c;">2025年6月3日（施術日）</div></div>
+            <div style="text-align:right;"><div class="inv-total-lbl">合計（税込）</div><div class="inv-total-val">¥5,500</div></div>
+          </div>
+          <div class="inv-actions">
+            <button class="btn btn-g">🧾 PDF発行・LINE送付</button>
+            <button class="btn btn-b">💳 Stripe決済リンク</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hdr"><span class="card-title">領収書一覧</span><button class="btn btn-line" style="font-size:11px;padding:5px 10px;">+ 新規発行</button></div>
+          <div class="card-body">
+            <div class="row-item">
+              <div class="row-info"><div class="row-name" style="font-size:12px;">田中 美咲さん — 骨盤・骨格矯正</div><div class="row-detail">2025/06/03</div></div>
+              <span class="status-pill sp-wait">未入金</span>
+              <div class="row-amount">¥5,500</div>
+            </div>
+            <div class="row-item">
+              <div class="row-info"><div class="row-name" style="font-size:12px;">鈴木 一郎さん — AXIS式整体</div><div class="row-detail">2025/06/02</div></div>
+              <span class="status-pill sp-done">入金済</span>
+              <div class="row-amount">¥5,500</div>
+            </div>
+            <div class="row-item">
+              <div class="row-info"><div class="row-name" style="font-size:12px;">木村 花子さん — 産後骨盤矯正</div><div class="row-detail">2025/05/30</div></div>
+              <span class="status-pill sp-done">入金済</span>
+              <div class="row-amount">¥5,500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="metrics metrics-2" style="margin-bottom:14px;">
+          <div class="metric-card"><div class="metric-label">✅ 発行済（今月）</div><div class="metric-val">38</div><div class="metric-sub">¥209,000</div></div>
+          <div class="metric-card"><div class="metric-label">⏳ 未入金</div><div class="metric-val">4</div><div class="metric-sub metric-down">¥22,000</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">インボイス6項目 自動充足</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="color:#16a34a;font-size:14px;">✓</span><span>①適格請求書発行事業者の登録番号（T番号）</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="color:#16a34a;font-size:14px;">✓</span><span>②取引年月日（施術日を自動記録・転記）</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="color:#16a34a;font-size:14px;">✓</span><span>③取引内容（施術名を自動記載）</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="color:#16a34a;font-size:14px;">✓</span><span>④税率区分・対価の額（10%自動区分）</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="color:#16a34a;font-size:14px;">✓</span><span>⑤消費税額（端数切捨て自動計算）</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="color:#16a34a;font-size:14px;">✓</span><span>⑥宛名（患者様の氏名を自動記載）</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="ai-panel" style="margin-top:14px;">
+          <div class="ai-panel-title">🤖 自動リマインド設定</div>
+          <div class="ai-item"><div class="dot-amber"></div>未入金の田中さんへ、領収書発行から3日後の6/6に自動リマインドを送付予定。</div>
+          <div class="ai-item"><div class="dot-green"></div>今月のStripe自動決済完了: 24件 ¥132,000</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: STEP DELIVERY ====== -->
+<div class="page" id="page-step">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">ステップ配信</div>
+      <div class="page-hdr-sub">来院→再来院→定期会員へ育てる自動シナリオ</div>
+    </div>
+    <span class="badge badge-green">稼働中: 3シナリオ</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-3" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">🔁 稼働中シナリオ</div><div class="metric-val">3</div></div>
+      <div class="metric-card"><div class="metric-label">📤 今月の自動送信</div><div class="metric-val">124</div><div class="metric-sub metric-up">+34件</div></div>
+      <div class="metric-card"><div class="metric-label">💰 創出売上（月）</div><div class="metric-val">¥63K</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">シナリオ一覧</span><button class="btn btn-line" style="font-size:11px;padding:5px 10px;">+ 新規</button></div>
+      <div class="card-body">
+        <div class="scenario-card">
+          <div class="scenario-hdr">
+            <span style="font-size:16px;">🏥</span>
+            <span class="scenario-name">初回来院フォローシナリオ</span>
+            <span style="font-size:11px;color:#64748b;">18名が進行中</span>
+            <span class="scenario-status ss-on">● 稼働中</span>
+            <button class="btn btn-gray" style="font-size:10px;">一時停止</button>
+          </div>
+          <div class="step-flow">
+            <div class="step-node on">予約確定</div><div class="step-arrow">→</div>
+            <div class="step-node">前日リマインド</div><div class="step-arrow">→</div>
+            <div class="step-node">施術後3日</div><div class="step-arrow">→</div>
+            <div class="step-node">🤖 体調確認AI</div><div class="step-arrow">→</div>
+            <div class="step-node">2週間後再来院促進</div><div class="step-arrow">→</div>
+            <div class="step-node">回数券案内</div>
+          </div>
+          <div style="margin-top:8px;"><button class="btn btn-gray" style="font-size:10px;">+ ステップ追加</button></div>
+        </div>
+
+        <div class="scenario-card">
+          <div class="scenario-hdr">
+            <span style="font-size:16px;">😴</span>
+            <span class="scenario-name">休眠患者様 掘り起こしシナリオ</span>
+            <span style="font-size:11px;color:#64748b;">8名が進行中</span>
+            <span class="scenario-status ss-on">● 稼働中</span>
+            <button class="btn btn-gray" style="font-size:10px;">一時停止</button>
+          </div>
+          <div class="step-flow">
+            <div class="step-node on">60日間未来院</div><div class="step-arrow">→</div>
+            <div class="step-node">🤖 AIメッセージ</div><div class="step-arrow">→</div>
+            <div class="step-node">初回限定割引クーポン</div><div class="step-arrow">→</div>
+            <div class="step-node">3日後フォロー</div><div class="step-arrow">→</div>
+            <div class="step-node">予約促進LP送付</div>
+          </div>
+          <div style="margin-top:8px;"><button class="btn btn-gray" style="font-size:10px;">+ ステップ追加</button></div>
+        </div>
+
+        <div class="scenario-card">
+          <div class="scenario-hdr">
+            <span style="font-size:16px;">👑</span>
+            <span class="scenario-name">定期会員アップセルシナリオ</span>
+            <span style="font-size:11px;color:#64748b;">11名が進行中</span>
+            <span class="scenario-status ss-on">● 稼働中</span>
+            <button class="btn btn-gray" style="font-size:10px;">一時停止</button>
+          </div>
+          <div class="step-flow">
+            <div class="step-node on">来院5回完了</div><div class="step-arrow">→</div>
+            <div class="step-node">🤖 VIP認定メッセージ</div><div class="step-arrow">→</div>
+            <div class="step-node">月額プラン案内LP</div><div class="step-arrow">→</div>
+            <div class="step-node">LINE内申込完結</div>
+          </div>
+          <div style="margin-top:8px;"><button class="btn btn-gray" style="font-size:10px;">+ ステップ追加</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: SEGMENT ====== -->
+<div class="page" id="page-segment">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">セグメント配信</div>
+      <div class="page-hdr-sub">患者様を絞り込んでピンポイントでLINE配信</div>
+    </div>
+    <span class="badge badge-blue">絞り込み中: 12名</span>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div>
+        <div class="segment-filter">
+          <div class="filter-title">🔍 絞り込み条件</div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;color:#475569;margin-bottom:4px;">症状タグ（複数選択可）</div>
+            <div class="filter-tags">
+              <span class="filter-tag selected">腰痛</span>
+              <span class="filter-tag selected">骨盤矯正</span>
+              <span class="filter-tag">肩こり</span>
+              <span class="filter-tag">産後ケア</span>
+              <span class="filter-tag">頭痛</span>
+              <span class="filter-tag">自律神経</span>
+              <span class="filter-tag">美容鍼</span>
+              <span class="filter-tag">赤ちゃん</span>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px;color:#475569;margin-bottom:4px;">ステータス</div>
+            <div class="filter-tags">
+              <span class="filter-tag selected">リピーター</span>
+              <span class="filter-tag">新規</span>
+              <span class="filter-tag">休眠（60日+）</span>
+              <span class="filter-tag">VIP</span>
+            </div>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#15803d;margin-top:8px;">→ 絞り込み結果: 12名</div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">✉️ 送信内容</span></div>
+          <div class="card-body">
+            <div class="ai-panel" style="margin-bottom:10px;">
+              <div class="ai-panel-title">🤖 AI提案メッセージ</div>
+              <div style="font-size:11px;color:#1e40af;line-height:1.6;">「{患者名}さん、こんにちは！川西AXIS整体院です。最近腰の調子はいかがでしょうか？梅雨で気圧が変わりやすい時期は腰痛が悪化しやすいです。今月限定で骨盤チェックをサービスしています。お気軽にご相談ください😊」</div>
+            </div>
+            <textarea style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:11px;height:80px;resize:none;" placeholder="メッセージを入力..."></textarea>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <button class="btn btn-b" style="flex:1;">🤖 AIでメッセージ生成</button>
+              <button class="btn btn-line" style="flex:1;">📤 12名に一括送信</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="metrics metrics-2" style="margin-bottom:14px;">
+          <div class="metric-card"><div class="metric-label">📣 今月の一括送信</div><div class="metric-val">4回</div></div>
+          <div class="metric-card"><div class="metric-label">📈 セグメント反応率</div><div class="metric-val">74%</div><div class="metric-sub metric-up">通常の2.1倍</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">対象患者様リスト（12名）</span></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;"><input type="checkbox" checked> <span style="color:#64748b;">全選択</span></div>
+            <div class="row-item" style="padding:6px 0;"><input type="checkbox" checked><div class="row-avatar av-amber" style="width:26px;height:26px;font-size:10px;margin-left:6px;">田</div><div class="row-info"><div style="font-size:12px;font-weight:600;">田中 美咲さん</div><div style="font-size:10px;color:#64748b;">腰痛 / リピーター</div></div></div>
+            <div class="row-item" style="padding:6px 0;"><input type="checkbox" checked><div class="row-avatar av-blue" style="width:26px;height:26px;font-size:10px;margin-left:6px;">松</div><div class="row-info"><div style="font-size:12px;font-weight:600;">松本 真一さん</div><div style="font-size:10px;color:#64748b;">腰痛・骨盤矯正 / リピーター</div></div></div>
+            <div class="row-item" style="padding:6px 0;"><input type="checkbox" checked><div class="row-avatar av-green" style="width:26px;height:26px;font-size:10px;margin-left:6px;">伊</div><div class="row-info"><div style="font-size:12px;font-weight:600;">伊藤 恵子さん</div><div style="font-size:10px;color:#64748b;">腰痛 / リピーター</div></div></div>
+            <div style="font-size:11px;color:#94a3b8;padding:6px 0;">他9名...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: AUTOMATION ====== -->
+<div class="page" id="page-automation">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">オートメーション</div>
+      <div class="page-hdr-sub">トリガーを設定するだけでAIが自動フローを組み立てます</div>
+    </div>
+    <span class="badge badge-green">稼働中: 4</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-4" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">⚡ 稼働中</div><div class="metric-val">4</div></div>
+      <div class="metric-card"><div class="metric-label">✅ 今月の自動実行</div><div class="metric-val">342</div><div class="metric-sub">回</div></div>
+      <div class="metric-card"><div class="metric-label">🤖 AI生成メッセージ</div><div class="metric-val">128</div><div class="metric-sub">件送信済</div></div>
+      <div class="metric-card"><div class="metric-label">⏱️ 削減工数（月）</div><div class="metric-val">38h</div><div class="metric-sub">自動化による</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">オートメーション</span><button class="btn btn-line" style="font-size:11px;padding:5px 10px;">+ 新規</button></div>
+      <div class="card-body">
+        <div class="scenario-card">
+          <div class="scenario-hdr"><span style="font-size:16px;">📅</span><span class="scenario-name">予約前日リマインド自動送信</span><span class="scenario-status ss-on">● 稼働中</span><button class="btn btn-gray" style="font-size:10px;">停止</button></div>
+          <div style="font-size:11px;color:#64748b;">トリガー: 予約日の前日 18:00 → LINE自動送信「明日10:00のご予約です。川西能勢口駅東口から徒歩1分です。」</div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-hdr"><span style="font-size:16px;">🏷️</span><span class="scenario-name">症状タグ自動付与フロー</span><span class="scenario-status ss-on">● 稼働中</span><button class="btn btn-gray" style="font-size:10px;">停止</button></div>
+          <div style="font-size:11px;color:#64748b;">トリガー: 初回来院確定時 → AIが予約内容を解析して「腰痛」「肩こり」などのタグを自動付与</div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-hdr"><span style="font-size:16px;">💳</span><span class="scenario-name">未入金自動リマインド</span><span class="scenario-status ss-on">● 稼働中</span><button class="btn btn-gray" style="font-size:10px;">停止</button></div>
+          <div style="font-size:11px;color:#64748b;">トリガー: 領収書発行から3日後・7日後に未入金の場合 → Stripe決済リンク付きでLINE自動送信</div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-hdr"><span style="font-size:16px;">🌸</span><span class="scenario-name">産後ケア専用フォロー</span><span class="scenario-status ss-on">● 稼働中</span><button class="btn btn-gray" style="font-size:10px;">停止</button></div>
+          <div style="font-size:11px;color:#64748b;">トリガー: 「産後の骨盤矯正」タグ付与時 → 施術後2週間・1ヶ月・3ヶ月後に自動フォローメッセージ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: LP GENERATOR ====== -->
+<div class="page" id="page-lp">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">AI LP生成</div>
+      <div class="page-hdr-sub">Claude AIが30秒でLINE内で最も売れるLPを自動生成</div>
+    </div>
+    <span class="badge badge-blue">Claude AI搭載</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-4" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">🪄 生成済みLP</div><div class="metric-val">5件</div></div>
+      <div class="metric-card"><div class="metric-label">📱 LINE最適化</div><div class="metric-val">100%</div><div class="metric-sub">モバイル特化</div></div>
+      <div class="metric-card"><div class="metric-label">👆 平均CVR</div><div class="metric-val">14.2%</div><div class="metric-sub metric-up">業界平均の3.2倍</div></div>
+      <div class="metric-card"><div class="metric-label">⏱️ 生成時間</div><div class="metric-val">約30秒</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="lp-form">
+          <div style="font-size:13px;font-weight:700;margin-bottom:12px;">🪄 LP自動生成 — Claude AI搭載</div>
+          <div class="form-group"><label class="form-label">① 施術・サービス名</label><input class="form-input" value="産後の骨盤矯正"></div>
+          <div class="form-group"><label class="form-label">② ターゲット患者様</label><input class="form-input" value="産後のママ、腰痛・尿もれでお悩みの方"></div>
+          <div class="form-group"><label class="form-label">③ 施術の特徴（箇条書きOK）</label><textarea class="form-input" style="height:70px;resize:none;">・日本妊産婦整体協会認定院&#10;・赤ちゃん連れOK（キッズスペースあり）&#10;・産後の体型崩れ・尿もれにも対応</textarea></div>
+          <div class="form-group"><label class="form-label">④ 料金・特典</label><input class="form-input" value="¥5,500 / 初回限定 カウンセリング無料"></div>
+          <div class="form-group"><label class="form-label">⑤ トーン</label>
+            <select class="form-select"><option>やさしく・親しみやすく</option><option>プロフェッショナル・信頼感</option><option>元気・前向き</option></select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:10px;font-size:13px;">🪄 AIでLPを生成する（約30秒）</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#1a202c;">📱 生成済みプレビュー</div>
+        <div class="lp-preview">
+          <div style="background:#06C755;color:#fff;padding:10px;border-radius:8px;text-align:center;font-size:10px;margin-bottom:10px;">川西AXIS整体院</div>
+          <div class="lp-preview-title">産後のつらい腰痛・尿もれ、根本から解決します</div>
+          <div class="lp-preview-body">
+            出産後、「腰が痛い」「体型が戻らない」「くしゃみで漏れる...」そんなお悩みを抱えていませんか？<br><br>
+            <strong>川西AXIS整体院</strong>は<strong>日本妊産婦整体協会の認定院</strong>。産後のトラブルを専門的にケアします。<br><br>
+            ✅ 赤ちゃん連れOK（キッズスペースあり）<br>
+            ✅ 初回カウンセリング無料<br>
+            ✅ 川西能勢口駅から徒歩1分<br><br>
+            <strong>施術料金: ¥5,500（税込）</strong>
+          </div>
+          <div class="lp-cta">LINEで今すぐ予約する →</div>
+          <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">川西AXIS整体院 | 072-759-3519</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-line" style="flex:1;padding:8px;font-size:11px;">📤 LINE配信に設定</button>
+          <button class="btn btn-gray" style="flex:1;padding:8px;font-size:11px;">🔗 URLコピー</button>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#1a202c;">📂 生成済みLP</div>
+          <div class="row-item" style="padding:8px 0;"><div class="row-info"><div style="font-size:12px;font-weight:600;">産後の骨盤矯正LP</div><div style="font-size:10px;color:#64748b;">CVR 16.4% — 先週配信</div></div><span class="badge badge-green">公開中</span></div>
+          <div class="row-item" style="padding:8px 0;"><div class="row-info"><div style="font-size:12px;font-weight:600;">肩こり・腰痛 根本改善LP</div><div style="font-size:10px;color:#64748b;">CVR 12.8% — 2週間前配信</div></div><span class="badge badge-green">公開中</span></div>
+          <div class="row-item" style="padding:8px 0;"><div class="row-info"><div style="font-size:12px;font-weight:600;">初回限定キャンペーンLP</div><div style="font-size:10px;color:#64748b;">CVR 18.2% — 今月配信予定</div></div><span class="badge badge-amber">下書き</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: PRODUCTS ====== -->
+<div class="page" id="page-products">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">商品販売ページ</div>
+      <div class="page-hdr-sub">管理画面で登録するとLINE内に販売ページが自動生成</div>
+    </div>
+    <span class="badge badge-green">公開中: 5メニュー</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-3" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">🛍️ 公開中メニュー</div><div class="metric-val">5</div></div>
+      <div class="metric-card"><div class="metric-label">👆 今月の予約数</div><div class="metric-val">124件</div><div class="metric-sub metric-up">+18件 先月比</div></div>
+      <div class="metric-card"><div class="metric-label">📱 LINE内CVR</div><div class="metric-val">14.4%</div><div class="metric-sub metric-up">業界平均の3倍</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;">施術メニュー一覧</div>
+        <div class="product-card" style="margin-bottom:8px;">
+          <div class="product-icon">🦴</div>
+          <div style="flex:1;">
+            <div class="product-name">AXIS式根本改善整体</div>
+            <div class="product-price">¥5,500</div>
+            <div class="product-detail">肩こり・腰痛・頭痛・顎関節症など / 10%税込</div>
+          </div>
+          <span class="badge badge-green">公開中</span>
+        </div>
+        <div class="product-card" style="margin-bottom:8px;">
+          <div class="product-icon">🤰</div>
+          <div style="flex:1;">
+            <div class="product-name">産後の骨盤矯正</div>
+            <div class="product-price">¥5,500</div>
+            <div class="product-detail">産後ケア・骨盤矯正 / 日本妊産婦整体協会認定 / 10%税込</div>
+          </div>
+          <span class="badge badge-green">公開中</span>
+        </div>
+        <div class="product-card" style="margin-bottom:8px;">
+          <div class="product-icon">🌸</div>
+          <div style="flex:1;">
+            <div class="product-name">マタニティ整体</div>
+            <div class="product-price">¥5,500</div>
+            <div class="product-detail">妊娠中の腰痛・むくみ・つわり / 10%税込</div>
+          </div>
+          <span class="badge badge-green">公開中</span>
+        </div>
+        <div class="product-card" style="margin-bottom:8px;">
+          <div class="product-icon">👶</div>
+          <div style="flex:1;">
+            <div class="product-name">赤ちゃんの整体</div>
+            <div class="product-price">¥5,500</div>
+            <div class="product-detail">2ヶ月〜2歳 / 向きグセ・頭の形・夜泣き / 10%税込</div>
+          </div>
+          <span class="badge badge-green">公開中</span>
+        </div>
+        <div class="product-card" style="margin-bottom:8px;">
+          <div class="product-icon">💪</div>
+          <div style="flex:1;">
+            <div class="product-name">筋肉調整</div>
+            <div class="product-price">¥2,200</div>
+            <div class="product-detail">軽症・メンテナンス向け / 10%税込</div>
+          </div>
+          <span class="badge badge-green">公開中</span>
+        </div>
+        <button class="btn btn-line" style="width:100%;padding:8px;font-size:12px;margin-top:4px;">+ メニューを追加</button>
+      </div>
+
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;">📱 LINEリッチメニュープレビュー</div>
+        <div style="background:#95b5c0;border-radius:10px;overflow:hidden;">
+          <div style="background:#06C755;padding:8px 12px;color:#fff;font-size:12px;font-weight:700;">川西AXIS整体院 LINE公式</div>
+          <div style="padding:10px;background:#e8f5e9;">
+            <div style="background:#fff;border-radius:8px;padding:10px;font-size:11px;text-align:center;color:#1a202c;margin-bottom:6px;">
+              <div style="font-size:14px;margin-bottom:4px;">🦴</div>
+              <div style="font-weight:700;">AXIS式根本改善整体</div>
+              <div style="color:#06C755;font-weight:700;">¥5,500（税込）</div>
+              <div style="color:#64748b;font-size:10px;margin:4px 0;">肩こり・腰痛・頭痛など根本改善</div>
+              <div style="background:#06C755;color:#fff;padding:6px;border-radius:6px;font-size:11px;font-weight:700;margin-top:6px;">今すぐ予約する →</div>
+            </div>
+          </div>
+          <div style="background:#f0f0f0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;">
+            <div style="background:#fff;padding:8px;text-align:center;font-size:9px;color:#1a202c;">📅<br>予約する</div>
+            <div style="background:#fff;padding:8px;text-align:center;font-size:9px;color:#1a202c;">🧾<br>領収書確認</div>
+            <div style="background:#fff;padding:8px;text-align:center;font-size:9px;color:#1a202c;">📞<br>お問い合わせ</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-b" style="flex:1;padding:7px;font-size:11px;">📱 リッチメニュー更新</button>
+          <button class="btn btn-line" style="flex:1;padding:7px;font-size:11px;">🔗 URLコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: PAYMENT ====== -->
+<div class="page" id="page-payment">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">請求・決済管理</div>
+      <div class="page-hdr-sub">Stripe連携 / 自動入金消込 / 未払い自動リマインド</div>
+    </div>
+    <span class="badge badge-blue">Stripe連携済</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-4" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">✅ 決済完了（今月）</div><div class="metric-val">82</div><div class="metric-sub">¥451,000</div></div>
+      <div class="metric-card"><div class="metric-label">⏳ 未払い</div><div class="metric-val">4</div><div class="metric-sub metric-down">¥22,000</div></div>
+      <div class="metric-card"><div class="metric-label">💳 決済方法</div><div class="metric-val" style="font-size:14px;">カード/振込</div></div>
+      <div class="metric-card"><div class="metric-label">⚡ 自動リマインド</div><div class="metric-val" style="font-size:14px;color:#16a34a;">ON</div><div class="metric-sub">未払い3日後</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">請求・決済一覧</span>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-gray" style="font-size:10px;">すべて</button>
+            <button class="btn btn-red" style="font-size:10px;">未払いのみ</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row-item">
+            <div class="row-avatar av-amber">田</div>
+            <div class="row-info"><div class="row-name" style="font-size:12px;">田中 美咲さん — 骨盤矯正</div><div class="row-detail">2025/06/03 | 領収書#0238</div></div>
+            <span class="status-pill sp-wait">未払い</span>
+            <div class="row-amount">¥5,500</div>
+            <button class="btn btn-b" style="font-size:10px;">決済リンク</button>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-green">鈴</div>
+            <div class="row-info"><div class="row-name" style="font-size:12px;">鈴木 一郎さん — AXIS式整体</div><div class="row-detail">2025/06/02 | Stripe #0237</div></div>
+            <span class="status-pill sp-done">カード支払済</span>
+            <div class="row-amount">¥5,500</div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-pink">木</div>
+            <div class="row-info"><div class="row-name" style="font-size:12px;">木村 花子さん — 産後骨盤矯正</div><div class="row-detail">2025/05/30 | Stripe #0236</div></div>
+            <span class="status-pill sp-done">カード支払済</span>
+            <div class="row-amount">¥5,500</div>
+          </div>
+          <div class="row-item">
+            <div class="row-avatar av-blue">高</div>
+            <div class="row-info"><div class="row-name" style="font-size:12px;">高橋 雄二さん — 筋肉調整</div><div class="row-detail">2025/05/28 | 未入金（5日経過）</div></div>
+            <span class="status-pill sp-cancel">要リマインド</span>
+            <div class="row-amount">¥2,200</div>
+            <button class="btn btn-b" style="font-size:10px;">LINE送付</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">💳 決済リンク作成</span></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">患者様</label>
+              <select class="form-select"><option>田中 美咲さん</option><option>鈴木 一郎さん</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">金額</label><input class="form-input" value="¥5,500"></div>
+            <div class="form-group"><label class="form-label">説明</label><input class="form-input" value="骨盤・骨格矯正 2025/06/03"></div>
+            <div class="form-group"><label class="form-label">決済方法</label>
+              <select class="form-select"><option>クレジットカード</option><option>銀行振込</option><option>両方対応</option></select>
+            </div>
+            <button class="btn btn-line" style="width:100%;padding:9px;font-size:12px;">💳 リンク作成・LINE送付</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hdr"><span class="card-title">🔔 自動リマインド設定</span></div>
+          <div class="card-body">
+            <div class="setting-row"><div><div class="setting-label">領収書後3日で自動リマインド</div><div class="setting-sub">未払い患者様にLINEで自動送信</div></div><div class="toggle"></div></div>
+            <div class="setting-row"><div><div class="setting-label">領収書後7日で再リマインド</div><div class="setting-sub">決済リンク再送付</div></div><div class="toggle"></div></div>
+            <div class="setting-row"><div><div class="setting-label">Stripe Webhook自動入金確認</div><div class="setting-sub">決済完了を即時反映・消込</div></div><div class="toggle"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: SUBSCRIPTION ====== -->
+<div class="page" id="page-subscription">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">定期券・回数券</div>
+      <div class="page-hdr-sub">月額定期・回数券をLINE内で完結</div>
+    </div>
+    <span class="badge badge-green">定期会員: 35名</span>
+  </div>
+  <div class="content">
+    <div class="metrics metrics-4" style="margin-bottom:14px;">
+      <div class="metric-card"><div class="metric-label">🔄 定期会員</div><div class="metric-val">35名</div></div>
+      <div class="metric-card"><div class="metric-label">💰 月次定期売上</div><div class="metric-val">¥262K</div><div class="metric-sub">安定収益</div></div>
+      <div class="metric-card"><div class="metric-label">📅 今月の自動引落</div><div class="metric-val">35件</div><div class="metric-sub">完了</div></div>
+      <div class="metric-card"><div class="metric-label">📈 継続率</div><div class="metric-val">94%</div><div class="metric-sub metric-up">直近3ヶ月</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;">プラン一覧</div>
+        <div class="plan-card">
+          <div class="plan-name">🦴 月4回プラン（骨盤矯正定期）</div>
+          <div class="plan-price">¥19,800 / 月</div>
+          <div class="plan-detail">月4回の骨盤・骨格矯正。通常¥22,000 → 10%OFF。Stripe自動引落。</div>
+          <div class="plan-members"><span class="tag t-green">田中さん</span><span class="tag t-green">松本さん</span><span class="tag t-green">伊藤さん</span><span class="tag t-gray">他12名</span></div>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">👑 VIP月8回プラン</div>
+          <div class="plan-price">¥38,500 / 月</div>
+          <div class="plan-detail">月8回、施術の優先予約、前後のLINE相談無制限。鈴木さん他VIP会員限定。</div>
+          <div class="plan-members"><span class="tag t-pink">鈴木さん</span><span class="tag t-pink">山田さん</span><span class="tag t-gray">他3名</span></div>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">🌸 産後ケア3ヶ月パック</div>
+          <div class="plan-price">¥14,800 / 月 × 3</div>
+          <div class="plan-detail">産後の骨盤矯正を月4回×3ヶ月。木村さん他産後ケア特化プラン。</div>
+          <div class="plan-members"><span class="tag t-pink">木村さん</span><span class="tag t-gray">他8名</span></div>
+        </div>
+        <button class="btn btn-line" style="width:100%;padding:8px;font-size:12px;margin-top:4px;">+ プランを追加</button>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">定期会員に招待</span></div>
+          <div class="card-body">
+            <div class="form-group"><label class="form-label">患者様</label>
+              <select class="form-select"><option>田中 美咲さん（来院4回）</option><option>高橋 雄二さん（来院3回）</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">プラン</label>
+              <select class="form-select"><option>月4回プラン ¥19,800/月</option><option>VIP月8回プラン ¥38,500/月</option><option>産後ケア3ヶ月パック ¥14,800/月</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">お試し期間</label>
+              <select class="form-select"><option>なし</option><option>初回1回無料トライアル</option><option>1ヶ月無料</option></select>
+            </div>
+            <button class="btn btn-line" style="width:100%;padding:9px;font-size:12px;">📤 招待をLINEで送付</button>
+          </div>
+        </div>
+        <div class="ai-panel" style="margin-top:14px;">
+          <div class="ai-panel-title">🤖 AIアップセル提案</div>
+          <div class="ai-item"><div class="dot-amber"></div>田中さんは来院4回。次回来院時に月4回プランを提案するタイミングです。AIが自動でLINE案内を送ります。</div>
+          <div class="ai-item"><div class="dot-green"></div>VIP月8回プランの継続率は100%。特典の「LINE相談無制限」が高評価です。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: SETTINGS ====== -->
+<div class="page" id="page-settings">
+  <div class="page-hdr">
+    <div class="page-hdr-info">
+      <div class="page-hdr-title">設定</div>
+      <div class="page-hdr-sub">LINE API・Stripe・Claude AI・インボイス設定</div>
+    </div>
+    <span class="badge badge-green">全接続済 ✓</span>
+  </div>
+  <div class="content">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-hdr"><span style="font-size:16px;">💬</span><span class="card-title">LINE Messaging API</span><span class="badge badge-green">接続済</span></div>
+          <div class="card-body">
+            <div class="setting-row"><div><div class="setting-label">チャンネルID</div><div class="setting-sub">1234567890</div></div><button class="btn btn-gray" style="font-size:10px;">変更</button></div>
+            <div class="setting-row"><div><div class="setting-label">Webhook URL</div><div class="setting-sub">https://line-ai-crm.app/webhook/axis</div></div></div>
+            <div class="setting-row"><div><div class="setting-label">AI自動返信</div><div class="setting-sub">LINEメッセージをAIが自動受付</div></div><div class="toggle"></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hdr"><span style="font-size:16px;">💳</span><span class="card-title">Stripe決済</span><span class="badge badge-green">接続済</span></div>
+          <div class="card-body">
+            <div class="setting-row"><div><div class="setting-label">アカウント</div><div class="setting-sub">acct_axis_seitai_kawanishi</div></div></div>
+            <div class="setting-row"><div><div class="setting-label">Webhook（入金確認）</div><div class="setting-sub">自動消込: ON</div></div><div class="toggle"></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hdr"><span style="font-size:16px;">🤖</span><span class="card-title">Claude AI（Anthropic）</span><span class="badge badge-green">接続済</span></div>
+          <div class="card-body">
+            <div class="api-meter">
+              <div style="display:flex;justify-content:space-between;font-size:11px;"><span style="color:#64748b;">今月のAPI使用量</span><span style="font-weight:700;">34%</span></div>
+              <div class="api-bar-wrap"><div class="api-bar-fill"></div></div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:4px;">124,832 tokens / 360,000 tokens</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hdr"><span style="font-size:16px;">🧾</span><span class="card-title">インボイス・領収書設定</span></div>
+          <div class="card-body">
+            <div class="setting-row"><div><div class="setting-label">適格請求書発行事業者 登録番号</div><div class="setting-sub">T1234567890123</div></div><button class="btn btn-gray" style="font-size:10px;">変更</button></div>
+            <div class="setting-row"><div><div class="setting-label">院名</div><div class="setting-sub">川西AXIS整体院</div></div></div>
+            <div class="setting-row"><div><div class="setting-label">住所</div><div class="setting-sub">川西市中央町5-5 OHMIビル6F</div></div></div>
+            <div class="setting-row"><div><div class="setting-label">電話</div><div class="setting-sub">072-759-3519</div></div></div>
+            <div class="setting-row"><div><div class="setting-label">消費税率</div><div class="setting-sub">10%（標準）/ 8%（軽減）</div></div></div>
+            <div class="setting-row"><div><div class="setting-label">電磁的記録保存</div><div class="setting-sub">領収書PDFを自動保存</div></div><div class="toggle"></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hdr"><span class="card-title">院情報・営業時間</span></div>
+          <div class="card-body" style="font-size:11px;">
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:#64748b;">
+              <span>月火水金</span><span style="color:#1a202c;">9:30〜12:30 / 15:00〜20:00</span>
+              <span>土曜</span><span style="color:#1a202c;">9:30〜12:30 / 14:30〜18:00</span>
+              <span>定休日</span><span style="color:#1a202c;">木曜・日曜・祝日</span>
+              <span>アクセス</span><span style="color:#1a202c;">川西能勢口駅「東口」徒歩1分</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+function showPage(id, el) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.remove('active');
+  }
+  var navs = document.querySelectorAll('.nav-item');
+  for (var j = 0; j < navs.length; j++) {
+    navs[j].classList.remove('active');
+  }
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+</script>
+</body>
+</html>
