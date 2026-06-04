@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/axis_line_ai_crm_demo.html" }
+  ]
+}
